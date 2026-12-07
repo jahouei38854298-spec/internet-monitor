@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مانیتور مصرف اینترنت</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0b1220; --panel:#121d30; --panel2:#17243a;
+  --text:#edf3ff; --muted:#9aabc4; --line:#263750;
+  --blue:#55a7ff; --green:#35d39a; --orange:#ffb454;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:'Vazirmatn',Tahoma,Arial,sans-serif}
+main{max-width:1250px;margin:auto;padding:26px 20px}
+header{display:flex;justify-content:space-between;align-items:center;
+  gap:15px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:25px;margin:0 0 8px}
+.sub,.muted{color:var(--muted);font-size:13px}
+.status{background:var(--panel);border:1px solid var(--line);
+  padding:10px 15px;border-radius:12px;font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+  background:var(--green);margin-left:7px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.card{background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:19px;min-width:0}
+.card h3{font-size:14px;color:var(--muted);font-weight:normal;margin:0 0 15px}
+.big{font-size:27px;font-weight:bold;direction:ltr;text-align:right}
+.unit{font-size:12px;color:var(--muted);margin-right:5px}
+.split{display:flex;gap:15px;flex-wrap:wrap;margin-top:13px}
+.split span{font-size:12px;color:var(--muted)}
+.download{color:var(--blue)} .upload{color:var(--green)}
+.section{margin-top:20px}
+.section h2{font-size:17px;margin:0 0 14px}
+.chart-wrap{height:300px;position:relative}
+canvas{width:100%;height:100%}
+.legend{display:flex;gap:20px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px}
+.reports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.report{display:flex;justify-content:space-between;align-items:center;
+  gap:10px;padding:12px;background:var(--panel2);border-radius:10px;
+  font-size:12px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+footer{color:var(--muted);font-size:11px;text-align:center;margin:25px 0}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){main{padding:18px 12px}.grid{grid-template-columns:1fr}
+.reports{grid-template-columns:1fr}.big{font-size:24px}}
+
+/* Force Vazirmatn across the entire monitoring dashboard */
+*, *::before, *::after {
+    font-family: 'Vazirmatn' !important;
+}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div>
+  <h1>مانیتور مصرف اینترنت</h1>
+  <div class="sub">
+   <strong style="color:var(--green)">منبع مصرف: Windows 11</strong>
+   <span> | کارت شبکه فیزیکی: Intel(R) Ethernet Controller I226-V</span>
+   <span> | IP: 192.168.0.139</span>
+   <span> | ترافیک ماشین مجازی Ubuntu محاسبه نمی‌شود</span>
+  </div>
+ </div>
+ <div class="status" id="status"><span class="dot"></span>در حال اتصال...</div>
+</header>
+
+<section class="grid">
+ <div class="card">
+  <h3>سرعت دانلود لحظه‌ای</h3>
+  <div class="big download" id="downSpeed">—</div>
+  <span class="unit">Mbps</span>
+ </div>
+ <div class="card">
+  <h3>سرعت آپلود لحظه‌ای</h3>
+  <div class="big upload" id="upSpeed">—</div>
+  <span class="unit">Mbps</span>
+ </div>
+ <div class="card">
+  <h3>آخرین نمونه دریافتی</h3>
+  <div class="big" id="sampleAge">—</div>
+  <span class="unit">ثانیه قبل</span>
+ </div>
+ <div class="card">
+  <h3>وضعیت جمع‌آوری اطلاعات</h3>
+  <div class="big" id="collectorStatus">—</div>
+  <div class="sub" id="updated">—</div>
+ </div>
+</section>
+
+<section class="section">
+ <h2>میزان مصرف</h2>
+ <div class="grid">
+  <div class="card">
+   <h3>مصرف امروز</h3><div class="big" id="todayTotal">—</div>
+   <div class="split"><span class="download" id="todayDown">دانلود —</span>
+   <span class="upload" id="todayUp">آپلود —</span></div>
+  </div>
+  <div class="card">
+   <h3>مصرف این هفته</h3><div class="big" id="weekTotal">—</div>
+   <div class="split"><span class="download" id="weekDown">دانلود —</span>
+   <span class="upload" id="weekUp">آپلود —</span></div>
+  </div>
+  <div class="card">
+   <h3>مصرف این ماه</h3><div class="big" id="monthTotal">—</div>
+   <div class="split"><span class="download" id="monthDown">دانلود —</span>
+   <span class="upload" id="monthUp">آپلود —</span></div>
+  </div>
+  <div class="card">
+   <h3>مجموع مصرف امروز</h3><div class="big" id="todayGB">—</div>
+   <div class="sub">گیگابایت (GB)</div>
+  </div>
+ </div>
+</section>
+
+<section class="section card">
+ <h2>نمودار مصرف در ۲۴ ساعت گذشته</h2>
+ <div class="chart-wrap"><canvas id="chart"></canvas></div>
+ <div class="legend">
+  <span><i style="background:var(--blue)"></i>دانلود (MB)</span>
+  <span><i style="background:var(--green)"></i>آپلود (MB)</span>
+ </div>
+</section>
+
+<section class="section card">
+ <h2>گزارش‌های آماده</h2>
+ <div class="reports" id="reports"><span class="muted">در حال بارگذاری...</span></div>
+</section>
+
+<footer>
+به‌روزرسانی خودکار هر ۱۰ ثانیه · منطقه زمانی Asia/Tehran
+</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2}).format(n);
+const size = bytes => {
+  if(bytes >= 1024**3) return fmt(bytes/1024**3)+' GB';
+  return fmt(bytes/1024**2)+' MB';
+};
+function summary(prefix,obj){
+  $(prefix+'Total').textContent=size(obj.total);
+  $(prefix+'Down').textContent='دانلود '+size(obj.download);
+  $(prefix+'Up').textContent='آپلود '+size(obj.upload);
+}
+function drawChart(history){
+  const canvas=$('chart'), rect=canvas.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(300,rect.width*dpr);
+  canvas.height=Math.max(180,rect.height*dpr);
+  const c=canvas.getContext('2d');
+  c.scale(dpr,dpr);
+  const w=rect.width,h=rect.height;
+  const left=42,right=12,top=15,bottom=30;
+  const pw=w-left-right,ph=h-top-bottom;
+  c.clearRect(0,0,w,h);
+  const max=Math.max(1,...history.map(x=>Math.max(x.download,x.upload)/1048576));
+  c.font='11px Vazirmatn';c.textAlign='right';c.fillStyle='#9aabc4';
+  for(let i=0;i<=4;i++){
+    const y=top+ph*i/4;
+    c.strokeStyle='#263750';c.beginPath();c.moveTo(left,y);c.lineTo(w-right,y);c.stroke();
+    c.fillText(fmt(max*(4-i)/4),left-7,y+4);
+  }
+  if(!history.length){
+    c.textAlign='center';c.fillText('هنوز داده‌ای برای نمودار وجود ندارد',w/2,h/2);return;
+  }
+  const step=pw/Math.max(1,history.length-1);
+  function line(key,color){
+    c.strokeStyle=color;c.lineWidth=2;c.beginPath();
+    history.forEach((v,i)=>{
+      const x=left+i*step;
+      const y=top+ph-(v[key]/1048576/max)*ph;
+      if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+    });c.stroke();
+  }
+  line('download','#55a7ff');line('upload','#35d39a');
+  c.fillStyle='#9aabc4';c.font='12px Vazirmatn';c.textAlign='center';
+  [0,Math.floor((history.length-1)/2),history.length-1].forEach(i=>{
+    if(history[i])c.fillText(history[i].time,left+i*step,h-7);
+  });
+}
+async function refresh(){
+  try{
+    const response=await fetch('/api/data',{cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'خطا در دریافت اطلاعات');
+    $('downSpeed').textContent=fmt(data.speed_mbps.download);
+    $('upSpeed').textContent=fmt(data.speed_mbps.upload);
+    $('sampleAge').textContent=data.sample_age===null?'—':fmt(data.sample_age);
+    const states = {
+      connected: {
+        label:'متصل',
+        message:'📡 دریافت اطلاعات از Windows برقرار است',
+        color:'var(--green)'
+      },
+      recovering: {
+        label:'در حال بازیابی',
+        message:'⏳ دریافت اطلاعات با تأخیر مواجه شده است',
+        color:'var(--orange)'
+      },
+      disconnected: {
+        label:'قطع ارتباط',
+        message:'⚠️ ارتباط با Windows قطع شده است',
+        color:'#ff6b6b'
+      },
+      stopped: {
+        label:'سرویس متوقف',
+        message:'⛔ سرویس جمع‌آوری اطلاعات فعال نیست',
+        color:'#ff6b6b'
+      },
+      waiting: {
+        label:'در انتظار داده',
+        message:'در انتظار دریافت اولین نمونه از Windows',
+        color:'var(--orange)'
+      }
+    };
+
+    const state=states[data.connection_status]||states.disconnected;
+    $('collectorStatus').textContent=state.label;
+    $('status').innerHTML=
+      '<span class="dot" style="background:'+state.color+'"></span>'+
+      state.message;
+    $('updated').textContent='آخرین به‌روزرسانی: '+new Date(data.updated).toLocaleTimeString('fa-IR');
+    summary('today',data.summaries.today);
+    summary('week',data.summaries.week);
+    summary('month',data.summaries.month);
+    $('todayGB').textContent=fmt(data.summaries.today.total/1e9);
+    drawChart(data.history);
+    const reports=$('reports');reports.replaceChildren();
+    if(!data.reports.length)reports.textContent='هنوز گزارشی تولید نشده است.';
+    data.reports.forEach(r=>{
+      const item=document.createElement('div');item.className='report';
+      const name=document.createElement('span');name.textContent=r.name;
+      const link=document.createElement('a');link.href='/reports/'+encodeURIComponent(r.name);
+      link.textContent='دریافت CSV';
+      item.append(name,link);reports.append(item);
+    });
+  }catch(e){
+    $('status').textContent='خطا در اتصال به داشبورد: '+e.message;
+  }
+}
+refresh();
+setInterval(refresh,1000);
+window.addEventListener('resize',()=>refresh());
+</script>
+</body>
+</html>

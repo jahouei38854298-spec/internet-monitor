@@ -1,0 +1,47 @@
+# Runtime data and databases
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Logs and generated reports
+logs/
+reports/
+
+# Backups
+backups/
+
+# Secrets and environment files
+*.key
+.env
+.env.*
+!.env.example
+
+# Local configuration
+config.json
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+.DS_Store
+
+# Runtime samples and uploader state
+*.jsonl
+*.log
+upload_cursor*
+*.cursor
+
+# Certificates and private keys
+*.pem
+*.secret

@@ -1,0 +1,9 @@
+{
+    "netdata_url": "http://127.0.0.1:19999",
+    "windows_guid": "REPLACE_WITH_WINDOWS_ADAPTER_GUID",
+    "chart_id": "REPLACE_WITH_NETDATA_CHART_ID",
+    "poll_interval_seconds": 1,
+    "lookback_seconds": 30,
+    "database": "data/internet_usage.db",
+    "log_file": "logs/collector.log"
+}
